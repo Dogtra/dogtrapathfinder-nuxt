@@ -1,7 +1,7 @@
 <template>
   <div v-if="data">
     <ImageBanner :banner="data.manualBanner" />
-    <ProductUserGuideBanner :manuals="data.manuals" />
+    <ProductUserGuideBanner :manuals="navigationManuals" />
     <SearchBanner :manuals="data.manuals" />
   </div>
 </template>
@@ -13,10 +13,14 @@ import ProductUserGuideBanner from '~/components/Banner/ProductUserGuideBanner/i
 import SearchBanner from '~/components/Banner/SearchBanner.vue'
 import ImageBanner from '~/components/Banner/ImageBanner.vue'
 
+const { locale } = useI18n()
+
 const { data } = await useAsyncData('manuals', async () => {
   const [manuals, banner] = await Promise.all([strapiQuery(manualsQuery), strapiQuery(manualBannerQuery)])
   return { manuals: manuals.manuals, manualBanner: banner.manualBanner ?? {} }
 })
+
+const navigationManuals = computed(() => manualsForNavigation(data.value?.manuals ?? [], locale.value))
 
 useHead({ title: 'Manuals - Dogtra Pathfinder' })
 </script>

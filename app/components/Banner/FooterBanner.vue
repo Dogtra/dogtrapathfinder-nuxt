@@ -26,5 +26,8 @@ const footerBannerStyle = computed(() => props.footerBanner.image
   : {})
 
 // Apps are sorted by `order` in the query.
-const filteredApps = computed(() => props.apps.filter(app => !app.manual?.hidden))
+const { locale } = useI18n()
+const filteredApps = computed(() => props.apps.filter(({ manual }) =>
+  !manual?.hidden && (!manual || manualsForNavigation([manual], locale.value).length > 0),
+))
 </script>

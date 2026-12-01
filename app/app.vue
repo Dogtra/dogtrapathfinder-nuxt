@@ -12,6 +12,9 @@ import type { Manual } from '~/stores/manual'
 
 // Replaces Vuex nuxtServerInit: the navbar needs the manual list on every page.
 const manualStore = useManualStore()
+const { locale } = useI18n()
 const { data } = await useStrapiQuery<{ manuals: Manual[] }>('nav-manuals', manualsQuery)
-manualStore.setManuals(data.value?.manuals ?? [])
+watchEffect(() => {
+  manualStore.setManuals(manualsForNavigation(data.value?.manuals ?? [], locale.value))
+})
 </script>
