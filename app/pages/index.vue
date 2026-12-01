@@ -2,13 +2,14 @@
   <div v-if="data" class="text-black">
     <ImageBanner :banner="data.mainBanner" />
     <ProductUserGuideBanner :manuals="navigationManuals" />
-    <SearchBanner :manuals="data.manuals" />
+    <SearchBanner :manuals="navigationManuals" />
     <PopularArticlesBanner />
     <FooterBanner :footer-banner="data.footerBanner" :apps="data.apps" />
   </div>
 </template>
 
 <script setup lang="ts">
+import type { Manual } from '~/stores/manual'
 import mainBannerQuery from '~/graphql/main-banner/main-banner.gql?raw'
 import footerBannerQuery from '~/graphql/footer-banner/footer-banner.gql?raw'
 import manualsQuery from '~/graphql/manual/manuals.gql?raw'
@@ -24,14 +25,14 @@ const { locale } = useI18n()
 const { data } = await useAsyncData('home', async () => {
   const [main, manuals, footer, apps] = await Promise.all([
     strapiQuery(mainBannerQuery),
-    strapiQuery(manualsQuery),
+    strapiQuery<{ manuals: Manual[] }>(manualsQuery),
     strapiQuery(footerBannerQuery),
     strapiQuery(appsQuery),
   ])
   return {
     mainBanner: main.mainBanner ?? {},
     footerBanner: footer.footerBanner ?? {},
-    manuals: manuals.manuals.filter((manual: any) => !manual.hidden),
+    manuals: manuals.manuals.filter(manual => !manual.hidden),
     apps: apps.mobileApps,
   }
 })
