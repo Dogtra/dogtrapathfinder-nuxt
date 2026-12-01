@@ -2,7 +2,7 @@
   <div class="text-black flex pt-18 px-12">
     <div class="w-[45rem] mt-24 ml-16 hidden md:block">
       <div>
-        <SearchBar v-model="searchText" />
+        <SearchBar v-model="searchText" :selected-products="submittedProducts" />
       </div>
       <div class="mt-12 leading-[3.5rem]">
         <div>
@@ -20,7 +20,7 @@
     </div>
     <div class="m-0 md:ml-20 md:mt-24 max-w-[80rem] w-full">
       <div class="block md:hidden mb-12">
-        <SearchBar v-model="searchText" />
+        <SearchBar v-model="searchText" :selected-products="submittedProducts" />
       </div>
       <!-- Search runs in the browser only: results depend on the query string. -->
       <ClientOnly>
@@ -104,7 +104,9 @@ const { data } = await useAsyncData(`search-${contentLocale}`, async () => {
 
 const manuals = computed(() => data.value?.manuals ?? [])
 const chapterManuals = computed(() => data.value?.chapterManuals ?? {})
-const filteredManuals = computed(() => manuals.value.filter(manual => !manual.hidden))
+const filteredManuals = computed(() =>
+  manualsForNavigation(manuals.value.filter(manual => !manual.hidden), contentLocale),
+)
 
 const queryText = () => (typeof route.query.searchText === 'string' ? route.query.searchText : '')
 const queryProducts = () => {
@@ -114,21 +116,49 @@ const queryProducts = () => {
 
 const searchText = ref(queryText())
 const checkedProductsFilter = ref<string[]>(queryProducts())
-// The index holds every locale (see the Strapi meilisearch plugin config): only show this one.
-const filters = `type = manual AND locale = ${contentLocale}`
+const submittedProducts = computed(() => contentLocale === 'en' ? checkedProductsFilter.value : undefined)
+const filters = computed(() => {
+  const scope = `type = manual AND locale = ${contentLocale}`
+  if (contentLocale !== 'en') return scope
+
+  const selected = checkedProductsFilter.value
+  const ids = filteredManuals.value
+    .filter(manual => !selected.length || selected.includes(manual.title))
+    .map(manual => manual.documentId)
+  return `${scope} AND chapter.manual.documentId IN ${JSON.stringify(ids)}`
+})
+
+function canonicalEnglishProducts(products: string[]) {
+  const titles = new Map<string, string>()
+  for (const manual of filteredManuals.value) {
+    titles.set(manual.title.trim(), manual.title)
+    if (manual.slug === 'pathfinder-2-series') titles.set('Compass Handheld GPS Connector', manual.title)
+  }
+  return [...new Set(products.map(title => titles.get(title.trim()) ?? title))]
+}
 
 // The page is prerendered without a query string: Nuxt hydrates it on the bare path and only then
 // switches to the real URL, so follow the query instead of reading it once.
 watch(() => route.query, () => {
-  if (queryText() !== searchText.value) searchText.value = queryText()
   const products = queryProducts()
+  if (import.meta.client && contentLocale === 'en' && products.length) {
+    const titles = canonicalEnglishProducts(products)
+    if (titles.join('\n') !== products.join('\n')) {
+      return router.replace({ query: { ...route.query, 'products[]': titles }, hash: route.hash })
+    }
+  }
+
+  if (queryText() !== searchText.value) searchText.value = queryText()
   if (products.join('\n') !== checkedProductsFilter.value.join('\n')) checkedProductsFilter.value = products
-})
+}, { immediate: true })
 
 // Keep the URL shareable: mirror the search text and product filters into the query string.
 watch([searchText, checkedProductsFilter], () => {
   if (queryText() === searchText.value && queryProducts().join('\n') === checkedProductsFilter.value.join('\n')) return
-  router.replace({ query: { 'searchText': searchText.value, 'products[]': checkedProductsFilter.value } })
+  router.replace({
+    query: { ...route.query, 'searchText': searchText.value, 'products[]': checkedProductsFilter.value },
+    hash: route.hash,
+  })
 }, { deep: true })
 
 function toggleCheckedProductFilter(title: string) {
