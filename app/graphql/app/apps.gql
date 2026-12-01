@@ -10,6 +10,7 @@ query Apps {
     }
     manual {
       hidden
+      slug
     }
   }
 }

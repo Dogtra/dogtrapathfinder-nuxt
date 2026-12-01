@@ -2,7 +2,7 @@
   <div v-if="data" class="bg-[#F8F7F5] pb-28">
     <ImageBanner :banner="data.faqBanner" />
     <div class="max-w-[64rem] rounded-box mx-4 md:mx-auto px-4 py-4 mt-28 bg-white">
-      <div class="search-banner-product-filter justify-center py-4 hidden md:flex w-fit mx-auto">
+      <div class="search-banner-product-filter justify-center py-4 hidden md:flex w-full mx-auto">
         <SearchBannerFilterChoice
           v-for="manual in filteredManuals"
           :key="manual.documentId"

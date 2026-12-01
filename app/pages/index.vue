@@ -1,7 +1,7 @@
 <template>
   <div v-if="data" class="text-black">
     <ImageBanner :banner="data.mainBanner" />
-    <ProductUserGuideBanner :manuals="data.manuals" />
+    <ProductUserGuideBanner :manuals="navigationManuals" />
     <SearchBanner :manuals="data.manuals" />
     <PopularArticlesBanner />
     <FooterBanner :footer-banner="data.footerBanner" :apps="data.apps" />
@@ -19,6 +19,8 @@ import PopularArticlesBanner from '~/components/Banner/PopularArticlesBanner.vue
 import ImageBanner from '~/components/Banner/ImageBanner.vue'
 import FooterBanner from '~/components/Banner/FooterBanner.vue'
 
+const { locale } = useI18n()
+
 const { data } = await useAsyncData('home', async () => {
   const [main, manuals, footer, apps] = await Promise.all([
     strapiQuery(mainBannerQuery),
@@ -33,6 +35,8 @@ const { data } = await useAsyncData('home', async () => {
     apps: apps.mobileApps,
   }
 })
+
+const navigationManuals = computed(() => manualsForNavigation(data.value?.manuals ?? [], locale.value))
 
 useHead({
   title: 'Home - Dogtra Pathfinder',

@@ -26,5 +26,7 @@ const footerBannerStyle = computed(() => props.footerBanner.image
   : {})
 
 // Apps are sorted by `order` in the query.
-const filteredApps = computed(() => props.apps.filter(app => !app.manual?.hidden))
+const filteredApps = computed(() => props.apps.filter(({ manual }) =>
+  !manual?.hidden && manual?.slug !== 'compass-handheld-gps-connector',
+))
 </script>
