@@ -1,2 +1,9 @@
 /manual                 /manuals/pathfinder-series      301
 /manuals/pathfinder-2   /manuals/pathfinder-2-series    301
+
+# COMPASS Handheld GPS Connector manual merged into Pathfinder 2 Series (Dec 2026):
+# every old COMPASS link (EN + FR) goes to the Pathfinder 2 Series manual (forced with !, since the old pages still exist).
+/manuals/compass-handheld-gps-connector       /manuals/pathfinder-2-series       301!
+/manuals/compass-handheld-gps-connector/*     /manuals/pathfinder-2-series       301!
+/fr/manuals/compass-handheld-gps-connector    /fr/manuals/pathfinder-2-series    301!
+/fr/manuals/compass-handheld-gps-connector/*  /fr/manuals/pathfinder-2-series    301!

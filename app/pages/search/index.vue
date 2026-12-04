@@ -116,11 +116,9 @@ const queryProducts = () => {
 
 const searchText = ref(queryText())
 const checkedProductsFilter = ref<string[]>(queryProducts())
-const submittedProducts = computed(() => contentLocale === 'en' ? checkedProductsFilter.value : undefined)
+const submittedProducts = computed(() => checkedProductsFilter.value)
 const filters = computed(() => {
   const scope = `type = manual AND locale = ${contentLocale}`
-  if (contentLocale !== 'en') return scope
-
   const selected = checkedProductsFilter.value
   const ids = filteredManuals.value
     .filter(manual => !selected.length || selected.includes(manual.title))
@@ -141,7 +139,7 @@ function canonicalEnglishProducts(products: string[]) {
 // switches to the real URL, so follow the query instead of reading it once.
 watch(() => route.query, () => {
   const products = queryProducts()
-  if (import.meta.client && contentLocale === 'en' && products.length) {
+  if (import.meta.client && products.length) {
     const titles = canonicalEnglishProducts(products)
     if (titles.join('\n') !== products.join('\n')) {
       return router.replace({ query: { ...route.query, 'products[]': titles }, hash: route.hash })
